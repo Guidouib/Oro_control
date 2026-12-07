@@ -1,0 +1,113 @@
+<UserControl x:Class="OroControl.Escritorio.Vistas.UsuariosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Style="{StaticResource Pagina}">
+    <Grid Margin="32,28,32,32">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="370" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Style="{StaticResource BotonPrimario}" Command="{Binding NuevoCommand}" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <Path Data="{StaticResource Ico.Mas}" Style="{StaticResource Icono}" Stroke="White" Width="14" Height="14" />
+                    <TextBlock Text="Nuevo usuario" Margin="8,0,0,0" />
+                </StackPanel>
+            </Button>
+            <StackPanel>
+                <TextBlock Text="Usuarios" Style="{StaticResource T.Titulo}" />
+                <TextBlock Text="Quién puede ingresar. Cada compra, venta, gasto y movimiento de caja queda a nombre de quien lo registró."
+                           Style="{StaticResource T.Subtitulo}" />
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Tarjeta}" Padding="4">
+            <DataGrid ItemsSource="{Binding Usuarios}" SelectedItem="{Binding Seleccionado}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="140" />
+                    <DataGridTextColumn Header="Nombre" Binding="{Binding NombreCompleto}" Width="*" MinWidth="160" />
+                    <DataGridTextColumn Header="Rol" Binding="{Binding Rol, Converter={StaticResource Etiqueta}}" Width="130" />
+                    <DataGridTemplateColumn Header="Estado" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock FontWeight="SemiBold" FontSize="12">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Activo" />
+                                            <Setter Property="Foreground" Value="{StaticResource B.Exito}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Activo}" Value="False">
+                                                    <Setter Property="Text" Value="Desactivado" />
+                                                    <Setter Property="Foreground" Value="{StaticResource B.Error}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Último ingreso" Binding="{Binding UltimoIngreso, StringFormat='dd/MM/yy HH:mm', TargetNullValue='Nunca'}" Width="130" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Tarjeta}">
+            <Grid>
+                <!-- Ficha -->
+                <StackPanel Visibility="{Binding Editando, Converter={StaticResource Oculto}}">
+                    <StackPanel Visibility="{Binding Seleccionado, Converter={StaticResource Visible}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BotonSecundario}" Command="{Binding EditarCommand}" Padding="10,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource Ico.Editar}" Style="{StaticResource Icono}" Width="13" Height="13" />
+                                    <TextBlock Text="Editar" Margin="6,0,0,0" FontSize="12.5" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{Binding Seleccionado.NombreCompleto}" Style="{StaticResource T.Seccion}" FontSize="18" TextWrapping="Wrap" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource T.Secundario}" Margin="0,6,0,0">
+                            <Run Text="Usuario: " /><Run Text="{Binding Seleccionado.NombreUsuario, Mode=OneWay}" />
+                            <Run Text=" · " /><Run Text="{Binding Seleccionado.Rol, Converter={StaticResource Etiqueta}, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource T.Secundario}">
+                            <Run Text="Creado el " /><Run Text="{Binding Seleccionado.FechaCreacion, StringFormat='dd/MM/yyyy', Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource T.Secundario}" FontSize="11.5" Foreground="{StaticResource B.TextoTerciario}" TextWrapping="Wrap" Margin="0,16,0,0"
+                                   Text="Los usuarios no se borran: se desactivan, para que sus registros sigan mostrando quién los hizo. El administrador además gestiona usuarios y puede reabrir una caja cerrada." />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Edición -->
+                <StackPanel Visibility="{Binding Editando, Converter={StaticResource Visible}}">
+                    <TextBlock Text="{Binding TituloFormulario}" Style="{StaticResource T.Seccion}" Margin="0,0,0,16" />
+                    <ContentControl Style="{StaticResource Campo}" Tag="Usuario (para ingresar, sin espacios)"><TextBox Text="{Binding NombreUsuario}" /></ContentControl>
+                    <ContentControl Style="{StaticResource Campo}" Tag="Nombre completo"><TextBox Text="{Binding NombreCompleto}" /></ContentControl>
+                    <ContentControl Style="{StaticResource Campo}" Tag="Rol">
+                        <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding Rol}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Converter={StaticResource Etiqueta}}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </ContentControl>
+                    <ContentControl Style="{StaticResource Campo}" Tag="{Binding AyudaClave}">
+                        <PasswordBox x:Name="CajaClave" PasswordChanged="AlCambiarClave" FontSize="14" Padding="10,8" MinHeight="51" VerticalContentAlignment="Center"
+                                     Background="{StaticResource B.FondoSecundario}" Foreground="{StaticResource B.Texto}"
+                                     BorderBrush="{StaticResource B.Borde}" CaretBrush="{StaticResource B.AzulBrillante}" />
+                    </ContentControl>
+                    <CheckBox Content="Activo (puede iniciar sesión)" IsChecked="{Binding Activo}" Margin="0,0,0,18" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource BotonSecundario}" Content="Cancelar" Command="{Binding CancelarCommand}" Margin="0,0,10,0" />
+                        <Button Style="{StaticResource BotonPrimario}" Content="Guardar" Command="{Binding GuardarCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

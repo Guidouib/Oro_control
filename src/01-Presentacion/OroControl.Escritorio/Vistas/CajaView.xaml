@@ -1,0 +1,269 @@
+<UserControl x:Class="OroControl.Escritorio.Vistas.CajaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Style="{StaticResource Pagina}">
+    <DockPanel Margin="32,28,32,32">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource BotonSecundario}" Command="{Binding RetiroCommand}" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Ico.Salida}" Style="{StaticResource Icono}" Stroke="{StaticResource B.Error}" Width="14" Height="14" />
+                        <TextBlock Text="Registrar retiro" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource BotonSecundario}" Command="{Binding AporteCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Ico.Entrada}" Style="{StaticResource Icono}" Stroke="{StaticResource B.Exito}" Width="14" Height="14" />
+                        <TextBlock Text="Registrar aporte" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Caja" Style="{StaticResource T.Titulo}" />
+                <TextBlock Text="Abre la caja en la mañana con el efectivo contado y ciérrala en la noche con el arqueo. Sin caja abierta no se registran compras."
+                           Style="{StaticResource T.Subtitulo}" TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- ═════════ Caja del día + saldo ═════════ -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="300" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Abierta -->
+            <Border Style="{StaticResource TarjetaOro}" Padding="22,18" Visibility="{Binding HayCajaAbierta, Converter={StaticResource Visible}}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotonOro}" Command="{Binding CerrarCajaCommand}" VerticalAlignment="Top">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource Ico.Check}" Style="{StaticResource Icono}" Stroke="#1A1200" Width="14" Height="14" />
+                                <TextBlock Text="Cerrar caja (arqueo)" Margin="8,0,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="9" Height="9" Fill="{StaticResource B.Exito}" VerticalAlignment="Center" />
+                                <TextBlock Margin="8,0,0,0" Style="{StaticResource T.Seccion}">
+                                    <Run Text="Caja del " /><Run Text="{Binding Dia.Caja.Fecha, StringFormat='dd/MM/yyyy', Mode=OneWay}" /><Run Text=" · abierta" />
+                                </TextBlock>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource T.Secundario}" Margin="17,4,0,0">
+                                <Run Text="Desde las " /><Run Text="{Binding Dia.Caja.FechaApertura, StringFormat='HH:mm', Mode=OneWay}" />
+                                <Run Text=" · abrió " /><Run Text="{Binding Dia.Caja.UsuarioApertura, TargetNullValue='—', Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Margin="0,12,0,0" Padding="12,8" CornerRadius="8" Background="{StaticResource B.ErrorTenue}"
+                            Visibility="{Binding AvisoCajaVieja, Converter={StaticResource Visible}}">
+                        <TextBlock Text="{Binding AvisoCajaVieja}" Foreground="{StaticResource B.Error}" TextWrapping="Wrap" FontSize="12.5" />
+                    </Border>
+                    <UniformGrid Columns="5" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Apertura" Style="{StaticResource T.Etiqueta}" />
+                            <TextBlock Text="{Binding Dia.Apertura, Converter={StaticResource Soles}}" Style="{StaticResource T.NumeroChico}" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource T.Etiqueta}"><Run Text="Compras (" /><Run Text="{Binding Dia.NumeroCompras, Mode=OneWay}" /><Run Text=")" /></TextBlock>
+                            <TextBlock Text="{Binding Dia.Compras, Converter={StaticResource Soles}, StringFormat='− {0}'}" Style="{StaticResource T.NumeroChico}" Foreground="{StaticResource B.Info}" Margin="0,6,0,0" />
+                            <TextBlock FontSize="11" Foreground="{StaticResource B.TextoTerciario}">
+                                <Run Text="{Binding Dia.PesoComprado, Converter={StaticResource Gramos}, Mode=OneWay}" /><Run Text=" · " />
+                                <Run Text="{Binding Dia.GramosFinosComprados, Converter={StaticResource Gramos}, Mode=OneWay}" Foreground="{StaticResource B.OroBrillante}" /><Run Text=" finos" />
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Gastos de tienda" Style="{StaticResource T.Etiqueta}" />
+                            <TextBlock Text="{Binding Dia.GastosTienda, Converter={StaticResource Soles}, StringFormat='− {0}'}" Style="{StaticResource T.NumeroChico}" Foreground="{StaticResource B.Advertencia}" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <StackPanel ToolTip="Ventas, gastos de viaje, aportes, retiros y anulaciones del día">
+                            <TextBlock Text="Otros movimientos" Style="{StaticResource T.Etiqueta}" />
+                            <TextBlock Style="{StaticResource T.NumeroChico}" Margin="0,6,0,0"
+                                       Foreground="{Binding OtrosMovimientos, Converter={StaticResource Signo}}">
+                                <TextBlock.Text>
+                                    <Binding Path="OtrosMovimientos" Converter="{StaticResource Soles}" />
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock FontSize="11" Foreground="{StaticResource B.TextoTerciario}"
+                                       Visibility="{Binding Dia.GastosViaje, Converter={StaticResource Visible}}">
+                                <Run Text="Gastos de viaje: " /><Run Text="{Binding Dia.GastosViaje, Converter={StaticResource Soles}, Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Debe haber en caja" Style="{StaticResource T.Etiqueta}" />
+                            <TextBlock Text="{Binding Dia.SaldoEsperado, Converter={StaticResource Soles}}" Style="{StaticResource T.NumeroOro}" FontSize="22" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Cerrada -->
+            <Border Style="{StaticResource Tarjeta}" Padding="22,18" Visibility="{Binding HayCajaAbierta, Converter={StaticResource Oculto}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BotonPrimario}" Command="{Binding AbrirCajaCommand}" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource Ico.Caja}" Style="{StaticResource Icono}" Stroke="White" Width="14" Height="14" />
+                            <TextBlock Text="Abrir caja del día" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="9" Height="9" Fill="{StaticResource B.TextoTerciario}" VerticalAlignment="Center" />
+                            <TextBlock Text="La caja está cerrada" Margin="8,0,0,0" Style="{StaticResource T.Seccion}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource T.Secundario}" Margin="17,4,0,0" TextWrapping="Wrap"
+                                   Text="Ábrela con el efectivo que tienes para comprar (por ejemplo S/ 50 000). Las compras y los gastos de tienda del día saldrán de ahí." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Tarjeta}" Padding="22,18">
+                <StackPanel>
+                    <TextBlock Text="Saldo del libro de caja" Style="{StaticResource T.Etiqueta}" />
+                    <TextBlock Text="{Binding Saldo, Converter={StaticResource Soles}}" Style="{StaticResource T.NumeroOro}" FontSize="28" Margin="0,6,0,10" />
+                    <DockPanel>
+                        <TextBlock Text="Entradas del mes" Style="{StaticResource T.Secundario}" FontSize="12" />
+                        <TextBlock Text="{Binding EntradasMes, Converter={StaticResource Soles}}" HorizontalAlignment="Right" FontSize="12" Foreground="{StaticResource B.Exito}" />
+                    </DockPanel>
+                    <DockPanel Margin="0,4,0,0">
+                        <TextBlock Text="Salidas del mes" Style="{StaticResource T.Secundario}" FontSize="12" />
+                        <TextBlock Text="{Binding SalidasMes, Converter={StaticResource Soles}}" HorizontalAlignment="Right" FontSize="12" Foreground="{StaticResource B.Error}" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ═════════ Gasto de tienda + cierres | movimientos ═════════ -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource Tarjeta}" IsEnabled="{Binding HayCajaAbierta}">
+                <StackPanel>
+                    <TextBlock Text="Gasto de tienda" Style="{StaticResource T.Seccion}" />
+                    <TextBlock Style="{StaticResource T.Secundario}" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,12"
+                               Text="Almuerzo, limpieza, útiles… Sale de la caja del día y se carga al lote abierto, así que baja su margen." />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="110" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox ItemsSource="{Binding CategoriasTienda}" SelectedItem="{Binding GastoCategoria}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Converter={StaticResource Etiqueta}}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBox Grid.Column="2" Style="{StaticResource EntradaNumero}" Text="{Binding GastoMonto, UpdateSourceTrigger=PropertyChanged}" Tag="S/" />
+                    </Grid>
+                    <TextBox Text="{Binding GastoDescripcion}" Tag="Descripción (opcional)" Margin="0,10,0,10" />
+                    <Button Style="{StaticResource BotonSecundario}" Content="Registrar gasto" Command="{Binding RegistrarGastoTiendaCommand}" HorizontalAlignment="Right" />
+                    <TextBlock Text="Abre la caja para registrar gastos de tienda." Style="{StaticResource T.Secundario}" FontSize="11.5" Margin="0,8,0,0"
+                               Visibility="{Binding HayCajaAbierta, Converter={StaticResource Oculto}}" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="2" Style="{StaticResource Tarjeta}" Padding="18,16,18,8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Cierres anteriores" Style="{StaticResource T.Seccion}" Margin="0,0,0,8" />
+                    <TextBlock DockPanel.Dock="Top" Text="Todavía no hay cierres." Style="{StaticResource T.Secundario}"
+                               Visibility="{Binding Cierres.Count, Converter={StaticResource Oculto}}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Cierres}" AlternationCount="100000">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource B.BordeSuave}" BorderThickness="0,0,0,1" Padding="0,8">
+                                        <DockPanel>
+                                            <Button x:Name="BotonReabrir" DockPanel.Dock="Right" Padding="6,2" FontSize="11.5" Margin="8,0,0,0"
+                                                    Content="Reabrir" VerticalAlignment="Center" ToolTip="Solo la última caja; queda registrado"
+                                                    Command="{Binding DataContext.ReabrirCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <!-- Oculto por estilo (no por valor local) para que el trigger de la plantilla pueda mostrarlo. -->
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource BotonFantasma}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" FontSize="12.5"
+                                                               Foreground="{Binding Diferencia, Converter={StaticResource Signo}}"
+                                                               Text="{Binding Diferencia, StringFormat='{}{0:+0.00;−0.00;cuadra}'}" />
+                                                    <TextBlock FontSize="12.5">
+                                                        <Run Text="{Binding Fecha, StringFormat='dd/MM/yyyy', Mode=OneWay}" /><Run Text=" · " Foreground="{StaticResource B.TextoTerciario}" />
+                                                        <Run Text="{Binding MontoContado, Converter={StaticResource Soles}, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </DockPanel>
+                                                <TextBlock FontSize="11" Foreground="{StaticResource B.TextoTerciario}" TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding Observacion}">
+                                                    <Run Text="Abrió " /><Run Text="{Binding UsuarioApertura, TargetNullValue='—', Mode=OneWay}" />
+                                                    <Run Text=" · cerró " /><Run Text="{Binding UsuarioCierre, TargetNullValue='—', Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding RelativeSource={RelativeSource Mode=TemplatedParent}, Path=(ItemsControl.AlternationIndex)}" Value="0" />
+                                                <Condition Binding="{Binding DataContext.EsAdministrador, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True" />
+                                                <Condition Binding="{Binding DataContext.HayCajaAbierta, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter TargetName="BotonReabrir" Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="2" Grid.RowSpan="3" Style="{StaticResource Tarjeta}" Padding="4">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="14,10,14,6">
+                        <CheckBox DockPanel.Dock="Right" Content="Solo la caja del día" IsChecked="{Binding SoloDelDia}"
+                                  IsEnabled="{Binding HayCajaAbierta}" VerticalAlignment="Center" />
+                        <TextBlock Text="Movimientos" Style="{StaticResource T.Seccion}" />
+                    </DockPanel>
+                    <DataGrid ItemsSource="{Binding Movimientos}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat='dd/MM/yy HH:mm'}" Width="130" />
+                            <DataGridTemplateColumn Header="Tipo" Width="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="8" Height="8" Fill="{Binding Tipo, Converter={StaticResource Movimiento}}" />
+                                            <TextBlock Text="{Binding Tipo, Converter={StaticResource Movimiento}, ConverterParameter=texto}" Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Monto" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Monto, Converter={StaticResource Soles}}" Style="{StaticResource CeldaDerecha}" FontWeight="SemiBold"
+                                                   Foreground="{Binding Monto, Converter={StaticResource Signo}}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Saldo" Binding="{Binding Saldo, Converter={StaticResource Soles}}" Width="120" ElementStyle="{StaticResource CeldaDerecha}" />
+                            <DataGridTextColumn Header="Registró" Binding="{Binding Usuario, TargetNullValue='—'}" Width="130" />
+                            <DataGridTextColumn Header="Descripción" Binding="{Binding Glosa}" Width="*" MinWidth="200" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

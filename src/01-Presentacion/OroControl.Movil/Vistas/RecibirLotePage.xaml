@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:n="clr-namespace:OroControl.Movil.Nucleo;assembly=OroControl.Movil.Nucleo"
+             xmlns:zx="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls"
+             x:Class="OroControl.Movil.Vistas.RecibirLotePage"
+             x:DataType="n:ViajeViewModel"
+             Title="Recibir lote">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="14">
+            <Label Text="Escanear QR de la PC" FontSize="22" FontAttributes="Bold" />
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource AzulBrillante}" HeightRequest="300" BackgroundColor="Black">
+                <zx:CameraBarcodeReaderView x:Name="Camara" IsDetecting="True" BarcodesDetected="AlDetectar" />
+            </Border>
+            <Label Text="{Binding ProgresoQr}" TextColor="{StaticResource AzulBrillante}" HorizontalOptions="Center" FontAttributes="Bold" />
+
+            <!-- §6.1: debajo de toda lectura de QR, el ingreso manual. Sin excepción. -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Ingresar manualmente" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="Léelo de la pantalla de la PC o de la hoja impresa. Si solo tienes el código, deja lo demás vacío: igual podrás registrar gastos."
+                           FontSize="13" TextColor="{StaticResource Texto2}" />
+                    <Label Text="CÓDIGO DE LOTE" Style="{StaticResource Etiqueta}" />
+                    <Entry Text="{Binding CodigoManual}" Placeholder="LT-2026-014" />
+                    <Label Text="COSTO TOTAL (S/)" Style="{StaticResource Etiqueta}" />
+                    <Entry Text="{Binding CostoManual}" Keyboard="Numeric" Placeholder="48750.00" />
+                    <Label Text="GRAMOS FINOS ESTIMADOS" Style="{StaticResource Etiqueta}" />
+                    <Entry Text="{Binding GramosManual}" Keyboard="Numeric" Placeholder="138.2100" />
+                    <Button Text="Guardar lote" Command="{Binding RecibirManualCommand}" Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding Mensaje}" FontSize="15" HorizontalOptions="Center">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding EsError}" Value="True">
+                        <Setter Property="TextColor" Value="{StaticResource Error}" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

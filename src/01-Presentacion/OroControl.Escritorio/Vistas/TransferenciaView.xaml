@@ -1,0 +1,352 @@
+<UserControl x:Class="OroControl.Escritorio.Vistas.TransferenciaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:OroControl.Escritorio.Controles"
+             Style="{StaticResource Pagina}">
+    <DockPanel Margin="32,28,32,32">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+            <Border DockPanel.Dock="Right" Background="{StaticResource B.FondoSecundario}" CornerRadius="10" Padding="4" BorderBrush="{StaticResource B.BordeSuave}" BorderThickness="1" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segmento}" GroupName="modo" FontSize="13.5"
+                                 IsChecked="{Binding Modo, Converter={StaticResource Igual}, ConverterParameter=exportar}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource Ico.Salida}" Style="{StaticResource Icono}" Width="14" Height="14" />
+                            <TextBlock Text="Exportar para viaje" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Segmento}" GroupName="modo" FontSize="13.5"
+                                 IsChecked="{Binding Modo, Converter={StaticResource Igual}, ConverterParameter=importar}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource Ico.Entrada}" Style="{StaticResource Icono}" Width="14" Height="14" />
+                            <TextBlock Text="Importar liquidación" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+            <StackPanel>
+                <TextBlock Text="QR / Transferencia de viaje" Style="{StaticResource T.Titulo}" />
+                <TextBlock Text="El QR es el camino rápido. El modo manual es el camino garantizado." Style="{StaticResource T.Subtitulo}" />
+            </StackPanel>
+        </DockPanel>
+
+        <Grid>
+            <!-- ═════════════ EXPORTAR ═════════════ -->
+            <Grid x:Name="PanelExportar">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Modo}" Value="importar"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource TarjetaOro}" Padding="24" x:Name="AreaImpresion">
+                    <StackPanel Width="400">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding TextoQr}" Style="{StaticResource T.Secundario}" VerticalAlignment="Center" />
+                            <TextBlock Text="QR de salida · LOTE_OUT" Style="{StaticResource T.Etiqueta}" />
+                        </DockPanel>
+                        <Border Background="White" CornerRadius="12" Padding="14" Margin="0,14,0,0" Width="372" Height="372">
+                            <Grid>
+                                <Image Source="{Binding QrActual}" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding QrActual, Converter={StaticResource Oculto}}">
+                                    <Path Data="{StaticResource Ico.Qr}" Style="{StaticResource Icono}" Stroke="#9AA8B6" Width="64" Height="64" />
+                                    <TextBlock Text="Genera el QR del lote" Foreground="#6E849A" Margin="0,10,0,0" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0"
+                                    Visibility="{Binding TextoQr, Converter={StaticResource Visible}}">
+                            <Button Style="{StaticResource BotonSecundario}" Content="‹ Anterior" Command="{Binding AnteriorQrCommand}" Margin="0,0,8,0" Padding="12,6" />
+                            <Button Style="{StaticResource BotonSecundario}" Content="Siguiente ›" Command="{Binding SiguienteQrCommand}" Padding="12,6" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Salida.CodigoLote}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource Tarjeta}">
+                        <StackPanel>
+                            <TextBlock Text="Lote a exportar" Style="{StaticResource T.Etiqueta}" Margin="0,0,0,8" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource BotonPrimario}" Command="{Binding GenerarCommand}" Margin="10,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource Ico.Qr}" Style="{StaticResource Icono}" Stroke="White" Width="14" Height="14" />
+                                        <TextBlock Text="Generar QR" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <ComboBox ItemsSource="{Binding LotesExportables}" SelectedItem="{Binding LoteExportar}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock>
+                                                <Run Text="{Binding Codigo, Mode=OneWay}" FontWeight="SemiBold" />
+                                                <Run Text="{Binding Estado, Converter={StaticResource Etiqueta}, StringFormat=' · {0}', Mode=OneWay}" Foreground="{StaticResource B.TextoSecundario}" />
+                                                <Run Text="{Binding GramosFinos, Converter={StaticResource Gramos}, StringFormat=' · {0}', Mode=OneWay}" Foreground="{StaticResource B.TextoSecundario}" />
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </DockPanel>
+                            <TextBlock Text="Solo se exportan lotes cerrados. Al generar el QR, el lote pasa a EN VIAJE. Regenerarlo produce el mismo paquete."
+                                       Style="{StaticResource T.Secundario}" Margin="0,10,0,0" />
+                            <TextBlock Text="No hay lotes cerrados. Cierra el lote actual desde Lotes." Style="{StaticResource T.Secundario}" Foreground="{StaticResource B.Advertencia}"
+                                       Margin="0,6,0,0" Visibility="{Binding LotesExportables.Count, Converter={StaticResource Oculto}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Tarjeta}" Margin="0,16,0,0" Visibility="{Binding Salida, Converter={StaticResource Visible}}">
+                        <StackPanel>
+                            <UniformGrid Columns="3">
+                                <StackPanel Margin="0,0,0,14">
+                                    <TextBlock Text="Peso bruto" Style="{StaticResource T.Etiqueta}" />
+                                    <TextBlock Text="{Binding Salida.PesoBruto, Converter={StaticResource Gramos}, ConverterParameter=4}" Style="{StaticResource T.NumeroChico}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="G. finos estimados" Style="{StaticResource T.Etiqueta}" />
+                                    <TextBlock Text="{Binding Salida.GramosFinosEstimados, Converter={StaticResource Gramos}, ConverterParameter=4}" Style="{StaticResource T.NumeroChico}" Foreground="{StaticResource B.OroBrillante}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Costo total" Style="{StaticResource T.Etiqueta}" />
+                                    <TextBlock Text="{Binding Salida.CostoTotal, Converter={StaticResource Soles}}" Style="{StaticResource T.NumeroChico}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Tipo de cambio" Style="{StaticResource T.Etiqueta}" />
+                                    <TextBlock Text="{Binding Salida.TipoCambio, StringFormat='{}{0:N4}'}" Style="{StaticResource T.NumeroChico}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Spot registrado" Style="{StaticResource T.Etiqueta}" />
+                                    <TextBlock Text="{Binding Salida.SpotOnzaUsd, StringFormat='US$ {0:N2}', TargetNullValue='—'}" Style="{StaticResource T.NumeroChico}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Costo / g fino" Style="{StaticResource T.Etiqueta}" />
+                                    <TextBlock Text="{Binding Salida.CostoPorGramoFino, Converter={StaticResource Soles}}" Style="{StaticResource T.NumeroChico}" />
+                                </StackPanel>
+                            </UniformGrid>
+                            <Border Style="{StaticResource Separador}" />
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <CheckBox Content="Mostrar datos para ingreso manual" IsChecked="{Binding MostrarDatosManuales}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                                    <Button Style="{StaticResource BotonSecundario}" Click="Imprimir_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource Ico.Imprimir}" Style="{StaticResource Icono}" Width="14" Height="14" />
+                                            <TextBlock Text="Imprimir" Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock Text="Ingresar manualmente" Style="{StaticResource T.Seccion}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <Border Margin="0,12,0,0" Padding="16" CornerRadius="10" Background="{StaticResource B.FondoSecundario}" BorderBrush="{StaticResource B.BordeSuave}" BorderThickness="1"
+                                    Visibility="{Binding MostrarDatosManuales, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding Salida.TextoLegible}" FontFamily="{StaticResource FuenteMono}" FontSize="13.5" Foreground="{StaticResource B.Texto}" />
+                            </Border>
+                            <TextBlock Text="En el celular, el modo manual pide solo 3 campos: código de lote, costo total y gramos finos estimados."
+                                       Style="{StaticResource T.Secundario}" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- ═════════════ IMPORTAR ═════════════ -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Modo}" Value="importar"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <!-- Opción 1: Escanear QR -->
+                <Border Style="{StaticResource Tarjeta}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top">
+                            <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="9" Background="{StaticResource B.AzulMedio}" Margin="0,0,12,0">
+                                <TextBlock Text="1" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource B.AzulBrillante}" />
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="Escanear QR" Style="{StaticResource T.Seccion}" />
+                                <TextBlock Text="Muestra a la webcam el QR de retorno del celular." Style="{StaticResource T.Secundario}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                            <WrapPanel>
+                                <Button Style="{StaticResource BotonPrimario}" Click="Camara_Click" x:Name="BotonCamara" Margin="0,0,8,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource Ico.Camara}" Style="{StaticResource Icono}" Stroke="White" Width="14" Height="14" />
+                                        <TextBlock x:Name="TextoCamara" Text="Activar cámara" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource BotonSecundario}" Click="Imagen_Click" Margin="0,0,8,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource Ico.Imagen}" Style="{StaticResource Icono}" Width="14" Height="14" />
+                                        <TextBlock Text="Desde imagen" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource BotonSecundario}" Click="Portapapeles_Click" Margin="0,0,8,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource Ico.Pegar}" Style="{StaticResource Icono}" Width="14" Height="14" />
+                                        <TextBlock Text="Pegar captura" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource BotonFantasma}" Content="Reiniciar" Command="{Binding ReiniciarCommand}" Margin="0,0,0,8" />
+                            </WrapPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource BotonSecundario}" Content="Leer texto" Command="{Binding ProcesarPegadoCommand}" Margin="8,0,0,0" />
+                                <TextBox Text="{Binding TextoPegado, UpdateSourceTrigger=PropertyChanged}" Tag="…o pega el texto del QR (OC|1|1|LIQ_IN|…)" FontFamily="{StaticResource FuenteMono}" FontSize="12" />
+                            </DockPanel>
+                        </StackPanel>
+
+                        <Grid Margin="0,14,0,0">
+                            <Border CornerRadius="12" Background="#050E19" BorderBrush="{StaticResource B.Borde}" BorderThickness="1" MinHeight="240">
+                                <Grid>
+                                    <c:LectorCamara x:Name="Camara" Decodificador="{Binding Decodificador}" CornerRadius="12" />
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" x:Name="MarcadorCamara">
+                                        <Path Data="{StaticResource Ico.Camara}" Style="{StaticResource Icono}" Stroke="{StaticResource B.TextoTerciario}" Width="48" Height="48" />
+                                        <TextBlock Text="{Binding EstadoCamara, TargetNullValue='Cámara apagada'}" Foreground="{StaticResource B.TextoTerciario}" Margin="0,10,0,0"
+                                                   HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="320" TextAlignment="Center" />
+                                    </StackPanel>
+                                    <!-- Marco de enfoque -->
+                                    <Rectangle Width="200" Height="200" Stroke="{StaticResource B.AzulBrillante}" StrokeThickness="2" StrokeDashArray="6 4" RadiusX="12" RadiusY="12" Opacity="0.6" IsHitTestVisible="False" />
+                                </Grid>
+                            </Border>
+                            <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="12" Padding="10,4" CornerRadius="10" Background="#CC071525">
+                                <TextBlock Text="{Binding Progreso}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource B.AzulBrillante}" />
+                            </Border>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <!-- Derecha: vista previa del paquete o formulario manual -->
+                <Grid Grid.Column="2">
+                    <!-- Paquete leído -->
+                    <Border Style="{StaticResource TarjetaOro}" Visibility="{Binding PaqueteLeido, Converter={StaticResource Visible}}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Paquete leído · verifica antes de importar" Style="{StaticResource T.Seccion}" />
+                            <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                                <ItemsControl ItemsSource="{Binding Advertencias}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="8" Background="{StaticResource B.AdvertenciaTenue}">
+                                                <TextBlock Text="{Binding}" Style="{StaticResource T.Secundario}" Foreground="{StaticResource B.Texto}" FontSize="12" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                    <Button Style="{StaticResource BotonSecundario}" Content="Descartar" Command="{Binding ReiniciarCommand}" Margin="0,0,10,0" />
+                                    <Button Style="{StaticResource BotonSecundario}" Content="Ver liquidación" Command="{Binding VerLiquidacionCommand}" Margin="0,0,10,0"
+                                            Visibility="{Binding Resultado.Liquidacion, Converter={StaticResource Visible}, FallbackValue=Collapsed}" />
+                                    <Button Style="{StaticResource BotonOro}" Command="{Binding ConfirmarImportacionCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource Ico.Check}" Style="{StaticResource Icono}" Stroke="#1A1200" StrokeThickness="2.4" Width="14" Height="14" />
+                                            <TextBlock Text="Importar y liquidar" Margin="8,0,0,0" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Margin="0,12,0,0" Padding="14" CornerRadius="10" Background="{StaticResource B.FondoSecundario}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <TextBlock Text="{Binding VistaPaquete}" FontFamily="{StaticResource FuenteMono}" FontSize="12.5" Foreground="{StaticResource B.Texto}" />
+                                </ScrollViewer>
+                            </Border>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Opción 2: manual -->
+                    <Border Style="{StaticResource Tarjeta}" Visibility="{Binding PaqueteLeido, Converter={StaticResource Oculto}}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                                <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="9" Background="{StaticResource B.OroTenue}" Margin="0,0,12,0">
+                                    <TextBlock Text="2" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource B.OroBrillante}" />
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock Text="Ingresar liquidación manual" Style="{StaticResource T.Seccion}" />
+                                    <TextBlock Text="Tipea lo que ves en la pantalla del celular. Tipear dos veces lo mismo no duplica nada." Style="{StaticResource T.Secundario}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                <Button Style="{StaticResource BotonSecundario}" Content="Ver liquidación" Command="{Binding VerLiquidacionCommand}" Margin="0,0,10,0"
+                                        Visibility="{Binding Resultado.Liquidacion, Converter={StaticResource Visible}, FallbackValue=Collapsed}" />
+                                <Button Style="{StaticResource BotonOro}" Command="{Binding ImportarManualCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource Ico.Guardar}" Style="{StaticResource Icono}" Stroke="#1A1200" Width="14" Height="14" />
+                                        <TextBlock Text="Importar y liquidar" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                        <ContentControl Style="{StaticResource Campo}" Tag="Código de lote">
+                                            <ComboBox IsEditable="True" ItemsSource="{Binding CodigosImportables}" Text="{Binding MCodigoLote, UpdateSourceTrigger=PropertyChanged}" />
+                                        </ContentControl>
+                                        <ContentControl Grid.Column="2" Style="{StaticResource Campo}" Tag="Fecha de venta"><DatePicker SelectedDate="{Binding MFecha}" /></ContentControl>
+                                        <ContentControl Grid.Column="4" Style="{StaticResource Campo}" Tag="Comprador (código)">
+                                            <ComboBox IsEditable="True" ItemsSource="{Binding Compradores}" Text="{Binding MComprador, UpdateSourceTrigger=PropertyChanged}" />
+                                        </ContentControl>
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                        <ContentControl Style="{StaticResource Campo}" Tag="Peso entregado (g)"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding MPeso, UpdateSourceTrigger=PropertyChanged}" /></ContentControl>
+                                        <ContentControl Grid.Column="2" Style="{StaticResource Campo}" Tag="Ley real"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding MLey, UpdateSourceTrigger=PropertyChanged}" Tag="0.9035" /></ContentControl>
+                                        <ContentControl Grid.Column="4" Style="{StaticResource Campo}" Tag="Onza (US$)"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding MOnza, UpdateSourceTrigger=PropertyChanged}" /></ContentControl>
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                        <ContentControl Style="{StaticResource Campo}" Tag="% descuento"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding MDescuento, UpdateSourceTrigger=PropertyChanged}" Tag="6" /></ContentControl>
+                                        <ContentControl Grid.Column="2" Style="{StaticResource Campo}" Tag="Tipo de cambio"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding MTc, UpdateSourceTrigger=PropertyChanged}" /></ContentControl>
+                                        <ContentControl Grid.Column="4" Style="{StaticResource Campo}" Tag="Precio / g (sugerido, editable)"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding MPrecio, UpdateSourceTrigger=PropertyChanged}" /></ContentControl>
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="10" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                        <ContentControl Style="{StaticResource Campo}" Tag="Moneda"><ComboBox ItemsSource="{Binding MonedasDisponibles}" SelectedItem="{Binding MMoneda}" /></ContentControl>
+                                        <ContentControl Grid.Column="2" Style="{StaticResource Campo}" Tag="Comprobante"><TextBox Text="{Binding MComprobante}" /></ContentControl>
+                                    </Grid>
+                                    <DockPanel Margin="0,4,0,8">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource BotonFantasma}" Content="+ Agregar gasto" Command="{Binding AgregarGastoCommand}" />
+                                        <TextBlock Text="Gastos del viaje" Style="{StaticResource T.Etiqueta}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <ItemsControl ItemsSource="{Binding GastosManuales}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="170" /><ColumnDefinition Width="8" /><ColumnDefinition Width="100" /><ColumnDefinition Width="8" />
+                                                        <ColumnDefinition Width="76" /><ColumnDefinition Width="8" /><ColumnDefinition /><ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <ComboBox ItemsSource="{Binding DataContext.Categorias, RelativeSource={RelativeSource AncestorType=ItemsControl}}" SelectedItem="{Binding Categoria}">
+                                                        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource Etiqueta}}" /></DataTemplate></ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <TextBox Grid.Column="2" Style="{StaticResource EntradaNumero}" Text="{Binding Monto, UpdateSourceTrigger=PropertyChanged}" Tag="Monto" />
+                                                    <ComboBox Grid.Column="4" ItemsSource="{Binding DataContext.MonedasDisponibles, RelativeSource={RelativeSource AncestorType=ItemsControl}}" SelectedItem="{Binding Moneda}" />
+                                                    <TextBox Grid.Column="6" Text="{Binding Descripcion}" Tag="Descripción" />
+                                                    <Button Grid.Column="7" Style="{StaticResource BotonIcono}" Margin="4,0,0,0" ToolTip="Quitar"
+                                                            Command="{Binding DataContext.QuitarGastoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                                        <Path Data="{StaticResource Ico.Cerrar}" Style="{StaticResource Icono}" Width="11" Height="11" />
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

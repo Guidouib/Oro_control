@@ -1,0 +1,30 @@
+# --- Compilación ---
+bin/
+obj/
+publish/
+TestResults/
+
+# --- IDE ---
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# --- Configuración local y secretos ---
+appsettings.Development.json
+appsettings.*.local.json
+.env
+*.env
+
+# --- Bases de datos y respaldos (pueden tener datos reales) ---
+*.db
+*.db-shm
+*.db-wal
+*.bak
+*.bacpac
+*.mdf
+*.ldf
+
+# --- Archivos personales que no van al repositorio ---
+historial_chat*.md

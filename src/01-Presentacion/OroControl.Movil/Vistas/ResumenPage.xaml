@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:n="clr-namespace:OroControl.Movil.Nucleo;assembly=OroControl.Movil.Nucleo"
+             x:Class="OroControl.Movil.Vistas.ResumenPage"
+             x:DataType="n:ViajeViewModel"
+             Title="Viaje seguro">
+    <!-- §23: pantalla principal durante el viaje. La utilidad se actualiza al escribir el precio ofrecido. -->
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+            <VerticalStackLayout HorizontalOptions="Center" Spacing="6" Margin="0,8,0,0">
+                <Border WidthRequest="84" HeightRequest="84" StrokeShape="RoundRectangle 22" BackgroundColor="{StaticResource OroBrillante}" HorizontalOptions="Center">
+                    <Label Text="Au" FontSize="34" FontAttributes="Bold" TextColor="#1A1200" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Text="Viaje Seguro" FontSize="26" FontAttributes="Bold" HorizontalOptions="Center" />
+                <Label HorizontalOptions="Center" TextColor="{StaticResource Texto2}">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="{Binding Resumen.CodigoLote, TargetNullValue='Sin lote'}" FontAttributes="Bold" TextColor="{StaticResource Texto}" />
+                            <Span Text="  ·  " />
+                            <Span Text="{Binding EstadoViaje}" TextColor="{StaticResource AzulBrillante}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Tarjeta}" Stroke="{StaticResource Oro}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="UTILIDAD ESTIMADA" Style="{StaticResource Etiqueta}" />
+                    <Label Text="{Binding UtilidadTexto}" Style="{StaticResource NumeroOro}" />
+                    <Label Text="{Binding MargenTexto}" FontSize="20" TextColor="{StaticResource Exito}" />
+                    <Label Text="{Binding Resumen.Explicacion}" FontSize="13" TextColor="{StaticResource Texto2}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="PRECIO QUE TE OFRECEN (S/ por g)" Style="{StaticResource Etiqueta}" />
+                    <Entry Text="{Binding PrecioOfrecido}" Keyboard="Numeric" Placeholder="Ej. 398.50" />
+                    <Label Text="Escríbelo mientras negocias: la utilidad de arriba se recalcula al instante." FontSize="13" TextColor="{StaticResource Texto3}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Border Style="{StaticResource Tarjeta}">
+                    <VerticalStackLayout>
+                        <Label Text="COSTO DEL LOTE" Style="{StaticResource Etiqueta}" />
+                        <Label Text="{Binding CostoTexto}" FontSize="20" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Tarjeta}">
+                    <VerticalStackLayout>
+                        <Label Text="TOTAL GASTOS" Style="{StaticResource Etiqueta}" />
+                        <Label Text="{Binding GastosTexto}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Advertencia}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Button Text="+ Registrar gasto" Clicked="IrGastos" />
+            <Button Text="Registrar venta" Style="{StaticResource BotonOro}" Clicked="IrVenta" />
+            <Button Text="Ver detalle del lote" Style="{StaticResource BotonSecundario}" Clicked="IrLote" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

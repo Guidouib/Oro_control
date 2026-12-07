@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:n="clr-namespace:OroControl.Movil.Nucleo;assembly=OroControl.Movil.Nucleo"
+             x:Class="OroControl.Movil.Vistas.GastosPage"
+             x:DataType="n:ViajeViewModel"
+             x:Name="Pagina"
+             Title="Gastos">
+    <!-- §24: categoría y monto en dos toques. -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="20" RowSpacing="14">
+        <FlexLayout Wrap="Wrap" JustifyContent="SpaceBetween" BindableLayout.ItemsSource="{x:Static n:ViajeViewModel.CategoriasRapidas}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="n:CategoriaRapida">
+                    <Button Text="{Binding Nombre}" WidthRequest="108" Margin="0,0,0,10" Style="{StaticResource BotonSecundario}" FontSize="15"
+                            Command="{Binding Source={x:Reference Pagina}, Path=BindingContext.ElegirCategoriaCommand, x:DataType=ContentPage}"
+                            CommandParameter="{Binding}" />
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </FlexLayout>
+
+        <Border Grid.Row="1" Style="{StaticResource Tarjeta}">
+            <VerticalStackLayout Spacing="8">
+                <Label FontSize="15" TextColor="{StaticResource Texto2}">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="Categoría: " />
+                            <Span Text="{Binding CategoriaElegida.Nombre, TargetNullValue='toca una arriba'}" FontAttributes="Bold" TextColor="{StaticResource AzulBrillante}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Entry Text="{Binding MontoGasto}" Keyboard="Numeric" Placeholder="Monto S/" FontSize="28" />
+                <Entry Text="{Binding DescripcionGasto}" Placeholder="Descripción (opcional)" FontSize="16" />
+                <Button Text="+ Registrar gasto" Command="{Binding AgregarGastoCommand}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Label Grid.Row="2" Text="{Binding Mensaje}" HorizontalOptions="Center" FontSize="14" />
+
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Gastos}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="n:GastoViaje">
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItem Text="Quitar" BackgroundColor="{StaticResource Error}"
+                                           Command="{Binding Source={x:Reference Pagina}, Path=BindingContext.QuitarGastoCommand, x:DataType=ContentPage}"
+                                           CommandParameter="{Binding}" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+                        <Grid ColumnDefinitions="*,Auto" Padding="4,12" BackgroundColor="{StaticResource Fondo}">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Categoria}" FontAttributes="Bold" />
+                                <Label Text="{Binding Descripcion}" FontSize="13" TextColor="{StaticResource Texto3}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" VerticalOptions="Center" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Advertencia}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding Moneda}" FontSize="13" />
+                                        <Span Text=" " />
+                                        <Span Text="{Binding Monto, StringFormat='{0:N2}'}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </Grid>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="Sin gastos todavía." TextColor="{StaticResource Texto3}" HorizontalOptions="Center" Margin="0,20" />
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </Grid>
+</ContentPage>

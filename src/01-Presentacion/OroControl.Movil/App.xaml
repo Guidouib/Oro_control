@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:v="clr-namespace:OroControl.Movil.Vistas"
+             x:Class="OroControl.Movil.App">
+    <Application.Resources>
+        <v:NegarConvertidor x:Key="Negar" />
+        <!-- Mismos tokens que el escritorio (Propuesta 3). Contraste alto para exteriores (§22). -->
+        <Color x:Key="Fondo">#071525</Color>
+        <Color x:Key="Panel">#0E263F</Color>
+        <Color x:Key="Elevado">#102D4A</Color>
+        <Color x:Key="Borde">#1A3A5C</Color>
+        <Color x:Key="Azul">#009DFF</Color>
+        <Color x:Key="AzulBrillante">#00B8FF</Color>
+        <Color x:Key="Oro">#D4A72C</Color>
+        <Color x:Key="OroBrillante">#F4C542</Color>
+        <Color x:Key="Exito">#22C55E</Color>
+        <Color x:Key="Advertencia">#F59E0B</Color>
+        <Color x:Key="Error">#EF4444</Color>
+        <Color x:Key="Texto">#F8FAFC</Color>
+        <Color x:Key="Texto2">#A8B8C8</Color>
+        <Color x:Key="Texto3">#6E849A</Color>
+
+        <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+            <Setter Property="BackgroundColor" Value="{StaticResource Fondo}" />
+        </Style>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource Texto}" />
+            <Setter Property="FontSize" Value="16" />
+        </Style>
+        <Style x:Key="Etiqueta" TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource Texto3}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+        <Style x:Key="NumeroOro" TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource OroBrillante}" />
+            <Setter Property="FontSize" Value="40" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+        <Style TargetType="Entry">
+            <Setter Property="TextColor" Value="{StaticResource Texto}" />
+            <Setter Property="PlaceholderColor" Value="{StaticResource Texto3}" />
+            <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="MinimumHeightRequest" Value="56" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{StaticResource Azul}" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="HeightRequest" Value="60" />
+        </Style>
+        <Style x:Key="BotonOro" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{StaticResource OroBrillante}" />
+            <Setter Property="TextColor" Value="#1A1200" />
+        </Style>
+        <Style x:Key="BotonSecundario" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{StaticResource Elevado}" />
+            <Setter Property="BorderColor" Value="{StaticResource Borde}" />
+            <Setter Property="BorderWidth" Value="1" />
+        </Style>
+        <Style x:Key="Tarjeta" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+            <Setter Property="Stroke" Value="{StaticResource Borde}" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+    </Application.Resources>
+</Application>

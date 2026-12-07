@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\02-Negocio\OroControl.Negocio\OroControl.Negocio.csproj" />
+    <ProjectReference Include="..\..\03-AccesoDatos\OroControl.AccesoDatos\OroControl.AccesoDatos.csproj" />
+    <ProjectReference Include="..\..\04-Transversal\OroControl.Comun\OroControl.Comun.csproj" />
+    <ProjectReference Include="..\..\04-Transversal\OroControl.Entidades\OroControl.Entidades.csproj" />
+    <ProjectReference Include="..\..\01-Presentacion\OroControl.Movil.Nucleo\OroControl.Movil.Nucleo.csproj" />
+  </ItemGroup>
+
+</Project>

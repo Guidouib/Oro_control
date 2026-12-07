@@ -1,0 +1,102 @@
+<UserControl x:Class="OroControl.Escritorio.Vistas.ConfiguracionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Style="{StaticResource Pagina}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,28,32,32" MaxWidth="1100" HorizontalAlignment="Left">
+            <DockPanel Margin="0,0,0,22">
+                <Button DockPanel.Dock="Right" Style="{StaticResource BotonPrimario}" Command="{Binding GuardarCommand}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Ico.Guardar}" Style="{StaticResource Icono}" Stroke="White" Width="14" Height="14" />
+                        <TextBlock Text="Guardar configuración" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+                <StackPanel>
+                    <TextBlock Text="Configuración" Style="{StaticResource T.Titulo}" />
+                    <TextBlock Text="Parámetros de cálculo, alertas, fuentes de cotización y respaldo." Style="{StaticResource T.Subtitulo}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="20" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Border Style="{StaticResource Tarjeta}">
+                        <StackPanel>
+                            <TextBlock Text="Compra y semáforo" Style="{StaticResource T.Seccion}" Margin="0,0,0,14" />
+                            <UniformGrid Columns="2">
+                                <ContentControl Style="{StaticResource Campo}" Tag="Margen objetivo (%)" Margin="0,0,10,14"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding Margen}" /></ContentControl>
+                                <ContentControl Style="{StaticResource Campo}" Tag="Tolerancia semáforo (puntos)"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding Tolerancia}" /></ContentControl>
+                                <ContentControl Style="{StaticResource Campo}" Tag="Tipo de cambio por defecto" Margin="0,0,10,14"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding TipoCambio}" /></ContentControl>
+                                <ContentControl Style="{StaticResource Campo}" Tag="Umbral diferencia de peso (%)"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding UmbralPeso}" /></ContentControl>
+                                <ContentControl Style="{StaticResource Campo}" Tag="Porcentaje de descuento (%)" Margin="0,0,10,14"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding Descuento}" /></ContentControl>
+                            </UniformGrid>
+                            <ContentControl Style="{StaticResource Campo}" Tag="Nombre del usuario"><TextBox Text="{Binding Usuario}" /></ContentControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tarjeta}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Alertas de exposición" Style="{StaticResource T.Seccion}" Margin="0,0,0,14" />
+                            <UniformGrid Columns="3">
+                                <ContentControl Style="{StaticResource Campo}" Tag="Caída del spot (%)" Margin="0,0,10,14"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding AlertaCaida}" /></ContentControl>
+                                <ContentControl Style="{StaticResource Campo}" Tag="Lote añejo (días)" Margin="0,0,10,14"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding AlertaDias}" /></ContentControl>
+                                <ContentControl Style="{StaticResource Campo}" Tag="Equilibrio (margen %)"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding AlertaEquilibrio}" /></ContentControl>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tarjeta}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Respaldo" Style="{StaticResource T.Seccion}" />
+                            <TextBlock Text="Se respalda al cerrar la app y una vez al día. Se conservan los últimos 30." Style="{StaticResource T.Secundario}" Margin="0,4,0,14" />
+                            <ContentControl Style="{StaticResource Campo}" Tag="Carpeta de copia en la nube (Drive / OneDrive)">
+                                <TextBox Text="{Binding CarpetaNube}" Tag="Opcional · se copia el respaldo cerrado, nunca la base activa" />
+                            </ContentControl>
+                            <TextBlock Style="{StaticResource T.Secundario}" FontSize="12">
+                                <Run Text="Base de datos: " /><Run Text="{Binding RutaBase, Mode=OneWay}" Foreground="{StaticResource B.Texto}" />
+                            </TextBlock>
+                            <DockPanel Margin="0,10,0,0">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource BotonSecundario}" Command="{Binding RespaldarAhoraCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource Ico.Respaldo}" Style="{StaticResource Icono}" Width="14" Height="14" />
+                                        <TextBlock Text="Respaldar ahora" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Style="{StaticResource T.Secundario}" VerticalAlignment="Center">
+                                    <Run Text="Último respaldo: " /><Run Text="{Binding UltimoRespaldo, Mode=OneWay}" Foreground="{StaticResource B.Texto}" />
+                                </TextBlock>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource Tarjeta}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,4">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource BotonFantasma}" Content="Restablecer" Command="{Binding RestablecerCommand}" />
+                                <TextBlock Text="Fuentes de cotización" Style="{StaticResource T.Seccion}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <TextBlock Text="URL que devuelve JSON + ruta al precio con puntos (ej. rates.PEN). Kitco no se integra: no tiene API pública gratuita."
+                                       Style="{StaticResource T.Secundario}" Margin="0,0,0,14" />
+                            <ContentControl Style="{StaticResource Campo}" Tag="Sondeo cada (minutos)"><TextBox Style="{StaticResource EntradaNumero}" Text="{Binding Intervalo}" Width="120" HorizontalAlignment="Left" /></ContentControl>
+                            <TextBlock Text="Principal" Style="{StaticResource T.Etiqueta}" Foreground="{StaticResource B.AzulBrillante}" Margin="0,0,0,6" />
+                            <ContentControl Style="{StaticResource Campo}" Tag="URL"><TextBox Text="{Binding PrincipalUrl}" FontSize="12.5" /></ContentControl>
+                            <ContentControl Style="{StaticResource Campo}" Tag="Ruta del precio (USD / oz)"><TextBox Text="{Binding PrincipalRuta}" FontSize="12.5" /></ContentControl>
+                            <DockPanel Margin="0,4,0,6">
+                                <ToggleButton DockPanel.Dock="Right" Style="{StaticResource Interruptor}" IsChecked="{Binding RespaldoHabilitado}" />
+                                <TextBlock Text="Respaldo (requiere API key)" Style="{StaticResource T.Etiqueta}" Foreground="{StaticResource B.AzulBrillante}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ContentControl Style="{StaticResource Campo}" Tag="URL"><TextBox Text="{Binding RespaldoUrl}" FontSize="12.5" /></ContentControl>
+                            <UniformGrid Columns="2">
+                                <ContentControl Style="{StaticResource Campo}" Tag="Ruta del precio" Margin="0,0,10,14"><TextBox Text="{Binding RespaldoRuta}" FontSize="12.5" /></ContentControl>
+                                <ContentControl Style="{StaticResource Campo}" Tag="API key"><TextBox Text="{Binding RespaldoClave}" FontSize="12.5" /></ContentControl>
+                            </UniformGrid>
+                            <TextBlock Text="Tipo de cambio" Style="{StaticResource T.Etiqueta}" Foreground="{StaticResource B.AzulBrillante}" Margin="0,4,0,6" />
+                            <ContentControl Style="{StaticResource Campo}" Tag="URL"><TextBox Text="{Binding TcUrl}" FontSize="12.5" /></ContentControl>
+                            <ContentControl Style="{StaticResource Campo}" Tag="Ruta (soles por dólar)"><TextBox Text="{Binding TcRuta}" FontSize="12.5" /></ContentControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

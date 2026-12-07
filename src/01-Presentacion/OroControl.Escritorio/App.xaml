@@ -1,0 +1,30 @@
+﻿<Application x:Class="OroControl.Escritorio.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inf="clr-namespace:OroControl.Escritorio.Infraestructura"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Tema/Colores.xaml" />
+                <ResourceDictionary Source="Tema/Iconos.xaml" />
+                <ResourceDictionary Source="Tema/Estilos.xaml" />
+                <ResourceDictionary Source="Vistas/Plantillas.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <inf:SolesConv x:Key="Soles" />
+            <inf:GramosConv x:Key="Gramos" />
+            <inf:PorcentajeConv x:Key="Pct" />
+            <inf:NumeroConv x:Key="Num" />
+            <inf:VisibleSiConv x:Key="Visible" />
+            <inf:VisibleSiConv x:Key="Oculto" Invertir="True" />
+            <inf:SignoBrushConv x:Key="Signo" />
+            <inf:EstadoLoteConv x:Key="EstadoLote" />
+            <inf:FrescuraConv x:Key="Frescura" />
+            <inf:SemaforoConv x:Key="Semaforo" />
+            <inf:NivelAlertaConv x:Key="NivelAlerta" />
+            <inf:MovimientoConv x:Key="Movimiento" />
+            <inf:EtiquetaConv x:Key="Etiqueta" />
+            <inf:IgualConv x:Key="Igual" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

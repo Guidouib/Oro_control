@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:v="clr-namespace:OroControl.Movil.Vistas"
+       x:Class="OroControl.Movil.AppShell"
+       Shell.BackgroundColor="{StaticResource Fondo}"
+       Shell.TitleColor="{StaticResource Texto}"
+       Shell.TabBarBackgroundColor="#0B1E33"
+       Shell.TabBarForegroundColor="{StaticResource AzulBrillante}"
+       Shell.TabBarUnselectedColor="{StaticResource Texto3}"
+       Shell.TabBarTitleColor="{StaticResource AzulBrillante}">
+    <!-- Navegación simple: cinco pestañas grandes (§22). -->
+    <TabBar>
+        <ShellContent Title="Viaje" ContentTemplate="{DataTemplate v:ResumenPage}" Route="resumen" />
+        <ShellContent Title="Lote" ContentTemplate="{DataTemplate v:RecibirLotePage}" Route="lote" />
+        <ShellContent Title="Gastos" ContentTemplate="{DataTemplate v:GastosPage}" Route="gastos" />
+        <ShellContent Title="Venta" ContentTemplate="{DataTemplate v:VentaPage}" Route="venta" />
+        <ShellContent Title="Retorno" ContentTemplate="{DataTemplate v:RetornoPage}" Route="retorno" />
+    </TabBar>
+</Shell>

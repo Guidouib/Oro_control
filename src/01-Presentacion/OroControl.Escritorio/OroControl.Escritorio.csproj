@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- 10.0.19041: MediaCapture (WinRT) para leer el QR con la webcam. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>OroControl</AssemblyName>
+    <Product>OroControl</Product>
+    <!-- §2.2: la presentación nunca referencia AccesoDatos. Sin esto, la referencia transitiva vía Negocio
+         permitiría usar el DbContext desde una vista sin que nadie lo note. -->
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\02-Negocio\OroControl.Negocio\OroControl.Negocio.csproj" />
+    <ProjectReference Include="..\..\04-Transversal\OroControl.Entidades\OroControl.Entidades.csproj" />
+    <ProjectReference Include="..\..\04-Transversal\OroControl.Comun\OroControl.Comun.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Cadena de conexión a SQL Server. Se copia junto al .exe; se puede editar sin recompilar. -->
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

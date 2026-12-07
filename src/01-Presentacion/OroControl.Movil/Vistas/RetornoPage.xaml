@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:n="clr-namespace:OroControl.Movil.Nucleo;assembly=OroControl.Movil.Nucleo"
+             x:Class="OroControl.Movil.Vistas.RetornoPage"
+             x:DataType="n:ViajeViewModel"
+             Title="QR de retorno">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="14">
+            <Label Text="QR de retorno" FontSize="22" FontAttributes="Bold" />
+            <Border BackgroundColor="White" StrokeShape="RoundRectangle 16" Padding="14" HeightRequest="340" WidthRequest="340" HorizontalOptions="Center">
+                <Image x:Name="ImagenQr" Aspect="AspectFit" />
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SiguienteQrCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+            <Label Text="{Binding TextoIndiceQr}" HorizontalOptions="Center" TextColor="{StaticResource Texto2}" />
+            <Label Text="{Binding Mensaje}" HorizontalOptions="Center" TextColor="{StaticResource Exito}" FontAttributes="Bold" />
+
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="6">
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Lote " TextColor="{StaticResource Texto2}" />
+                                <Span Text="{Binding Resumen.CodigoLote}" FontAttributes="Bold" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Gastos: " TextColor="{StaticResource Texto2}" />
+                                <Span Text="{Binding GastosTexto}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Venta: " TextColor="{StaticResource Texto2}" />
+                                <Span Text="{Binding IngresoVentaTexto}" TextColor="{StaticResource OroBrillante}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Generar QR de retorno" Command="{Binding GenerarRetornoCommand}" />
+            <!-- Alternativa siempre disponible (§26) -->
+            <Button Text="Ver datos para ingreso manual" Style="{StaticResource BotonSecundario}" Command="{Binding AlternarTextoRetornoCommand}" />
+            <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding MostrarTextoRetorno}">
+                <Label Text="{Binding TextoRetorno}" FontFamily="monospace" FontSize="14" />
+            </Border>
+            <Button Text="Finalizar viaje (la PC ya importó)" Style="{StaticResource BotonSecundario}" TextColor="{StaticResource Error}"
+                    Clicked="Finalizar" Margin="0,20,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

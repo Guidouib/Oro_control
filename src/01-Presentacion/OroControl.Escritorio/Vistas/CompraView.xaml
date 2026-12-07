@@ -1,0 +1,250 @@
+<UserControl x:Class="OroControl.Escritorio.Vistas.CompraView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Style="{StaticResource Pagina}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,28,32,32">
+            <DockPanel Margin="0,0,0,24">
+                <Border DockPanel.Dock="Right" Style="{StaticResource TarjetaPlana}" VerticalAlignment="Center" Padding="14,8">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Ico.Lote}" Style="{StaticResource Icono}" Stroke="{StaticResource B.AzulBrillante}" Width="16" Height="16" />
+                        <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="12.5">
+                            <Run Text="Se asigna a " Foreground="{StaticResource B.TextoSecundario}" />
+                            <Run Text="{Binding LoteAbierto.Codigo, Mode=OneWay, TargetNullValue='un lote nuevo', FallbackValue='un lote nuevo'}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <Button Style="{StaticResource BotonFantasma}" Content="Ver lote" Command="{Binding VerLoteCommand}" Margin="8,0,0,0" Padding="6,2" />
+                    </StackPanel>
+                </Border>
+                <StackPanel>
+                    <TextBlock Text="Nueva compra" Style="{StaticResource T.Titulo}" />
+                    <TextBlock Text="La compra se asigna al lote abierto. Cotización y tipo de cambio quedan congelados al registrar." Style="{StaticResource T.Subtitulo}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.15*" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="*" MinWidth="380" />
+                </Grid.ColumnDefinitions>
+
+                <!-- ═════ Formulario ═════ -->
+                <Border Style="{StaticResource Tarjeta}" Padding="24">
+                    <StackPanel>
+                        <TextBlock Text="Datos de la compra" Style="{StaticResource T.Seccion}" Margin="0,0,0,18" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="190" />
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Style="{StaticResource Campo}" Tag="Proveedor">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource BotonSecundario}" Padding="10,0" Margin="8,0,0,0"
+                                            ToolTip="Nuevo proveedor" Command="{Binding NuevoProveedorCommand}">
+                                        <Path Data="{StaticResource Ico.Mas}" Style="{StaticResource Icono}" Width="14" Height="14" />
+                                    </Button>
+                                    <ComboBox ItemsSource="{Binding Proveedores}" SelectedItem="{Binding Proveedor}" DisplayMemberPath="Nombre" IsEditable="False" />
+                                </DockPanel>
+                            </ContentControl>
+                            <ContentControl Grid.Column="2" Style="{StaticResource Campo}" Tag="Fecha">
+                                <DatePicker SelectedDate="{Binding Fecha}" />
+                            </ContentControl>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Style="{StaticResource Campo}" Tag="Peso bruto (g)">
+                                <TextBox Style="{StaticResource EntradaNumero}" Text="{Binding PesoBruto, UpdateSourceTrigger=PropertyChanged}" Tag="0.0000" />
+                            </ContentControl>
+                            <ContentControl Grid.Column="2" Style="{StaticResource Campo}" Tag="Ley">
+                                <StackPanel>
+                                    <TextBox Style="{StaticResource EntradaNumero}" Text="{Binding Ley, UpdateSourceTrigger=PropertyChanged}" Tag="81.74 o 0.8174" />
+                                    <CheckBox Content="En quilates (K)" IsChecked="{Binding LeyEnQuilates}" Margin="2,8,0,0" FontSize="12" />
+                                </StackPanel>
+                            </ContentControl>
+                            <ContentControl Grid.Column="4" Style="{StaticResource Campo}" Tag="Método de ley">
+                                <ComboBox ItemsSource="{Binding Metodos}" SelectedItem="{Binding Metodo}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Converter={StaticResource Etiqueta}}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </ContentControl>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Style="{StaticResource Campo}" Tag="Onza (US$)">
+                                <StackPanel>
+                                    <TextBox Style="{StaticResource EntradaNumero}" Text="{Binding OnzaUsd, UpdateSourceTrigger=PropertyChanged}" Tag="vacía = sin cotización" />
+                                    <TextBlock Margin="2,6,0,0" FontSize="11.5" Foreground="{StaticResource B.Advertencia}"
+                                               Visibility="{Binding OnzaManual, Converter={StaticResource Visible}}">
+                                        <Run Text="Distinta a la vigente:" /><Run Text="{Binding Cotizacion.OnzaUsd, StringFormat=' US$ {0:N2}', Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </ContentControl>
+                            <ContentControl Grid.Column="2" Style="{StaticResource Campo}" Tag="Descuento">
+                                <TextBox Style="{StaticResource EntradaNumero}" IsReadOnly="True" Focusable="False"
+                                         Text="{Binding DescuentoPorcentaje, StringFormat='{}{0:0.##} %', Mode=OneWay}"
+                                         ToolTip="Se toma de Configuración y queda guardado con la compra." />
+                            </ContentControl>
+                            <ContentControl Grid.Column="4" Style="{StaticResource Campo}" Tag="Precio sugerido / g bruto">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource BotonSecundario}" Content="Usar" Padding="12,0" Margin="8,0,0,0"
+                                            Command="{Binding UsarPrecioSugeridoCommand}"
+                                            ToolTip="Copia el precio sugerido a 'Precio por gramo bruto'" />
+                                    <TextBox Style="{StaticResource EntradaNumero}" IsReadOnly="True" Focusable="False"
+                                             Text="{Binding PrecioSugerido, StringFormat='{}{0:N2}', TargetNullValue='—', Mode=OneWay}"
+                                             ToolTip="onza ÷ 31,1035 × ley × (1 − descuento %) × dólar" />
+                                </DockPanel>
+                            </ContentControl>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Style="{StaticResource Campo}" Tag="Precio por gramo bruto">
+                                <TextBox Style="{StaticResource EntradaNumero}" Text="{Binding PrecioPorGramo, UpdateSourceTrigger=PropertyChanged}" Tag="0.00" />
+                            </ContentControl>
+                            <ContentControl Grid.Column="2" Style="{StaticResource Campo}" Tag="Moneda">
+                                <ComboBox ItemsSource="{Binding MonedasDisponibles}" SelectedItem="{Binding Moneda}" />
+                            </ContentControl>
+                            <ContentControl Grid.Column="4" Style="{StaticResource Campo}" Tag="Tipo de cambio (S/ por US$)">
+                                <TextBox Style="{StaticResource EntradaNumero}" Text="{Binding TipoCambio, UpdateSourceTrigger=PropertyChanged}" />
+                            </ContentControl>
+                        </Grid>
+
+                        <ContentControl Style="{StaticResource Campo}" Tag="Monto pagado (opcional: si queda vacío = peso × precio)">
+                            <TextBox Style="{StaticResource EntradaNumero}" Text="{Binding MontoPagado, UpdateSourceTrigger=PropertyChanged}"
+                                     Tag="{Binding Previa.MontoPagado, Converter={StaticResource Num}}" />
+                        </ContentControl>
+                        <ContentControl Style="{StaticResource Campo}" Tag="Observación">
+                            <TextBox Text="{Binding Observacion}" Tag="Opcional" />
+                        </ContentControl>
+
+                        <Border Style="{StaticResource TarjetaPlana}" Margin="0,4,0,18" Background="{StaticResource B.AzulTenue}">
+                            <DockPanel>
+                                <Path Data="{StaticResource Ico.Candado}" Style="{StaticResource Icono}" Width="15" Height="15" Stroke="{StaticResource B.AzulBrillante}" Margin="0,0,10,0" />
+                                <TextBlock Style="{StaticResource T.Secundario}" FontSize="12"
+                                           Text="Una compra registrada no se edita: si hay un error, se anula desde Lotes y se registra de nuevo." />
+                            </DockPanel>
+                        </Border>
+
+                        <Button Style="{StaticResource BotonOro}" Command="{Binding RegistrarCommand}" Padding="18,13" HorizontalAlignment="Stretch">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource Ico.Check}" Style="{StaticResource Icono}" Stroke="#1A1200" StrokeThickness="2.4" Width="16" Height="16" />
+                                <TextBlock Text="Registrar compra" Margin="10,0,0,0" FontSize="14.5" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- ═════ Inteligencia de compra ═════ -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource TarjetaOro}" Padding="24">
+                        <StackPanel>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Insignia}"
+                                        Background="{Binding Previa.Semaforo, Converter={StaticResource Semaforo}, ConverterParameter=fondo}"
+                                        BorderBrush="{Binding Previa.Semaforo, Converter={StaticResource Semaforo}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="8" Height="8" Fill="{Binding Previa.Semaforo, Converter={StaticResource Semaforo}}" />
+                                        <TextBlock Margin="6,0,0,0" FontSize="11" FontWeight="Bold"
+                                                   Text="{Binding Previa.Semaforo, Converter={StaticResource Semaforo}, ConverterParameter=texto}"
+                                                   Foreground="{Binding Previa.Semaforo, Converter={StaticResource Semaforo}}" />
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="Inteligencia de compra" Style="{StaticResource T.Seccion}" VerticalAlignment="Center" />
+                            </DockPanel>
+
+                            <TextBlock Text="Pagas" Style="{StaticResource T.Etiqueta}" Margin="0,20,0,0" />
+                            <TextBlock Style="{StaticResource T.NumeroOro}" FontSize="34">
+                                <Run Text="{Binding Previa.CostoPorGramoFino, Converter={StaticResource Soles}, Mode=OneWay}" /><Run Text=" / g fino" FontSize="16" Foreground="{StaticResource B.TextoSecundario}" />
+                            </TextBlock>
+                            <TextBlock Margin="0,6,0,0" FontSize="20" FontWeight="SemiBold" Foreground="{Binding Previa.Semaforo, Converter={StaticResource Semaforo}}">
+                                <Run Text="{Binding Previa.PorcentajeDelSpot, Converter={StaticResource Pct}, Mode=OneWay}" /><Run Text=" del spot" FontSize="14" Foreground="{StaticResource B.TextoSecundario}" />
+                            </TextBlock>
+                            <Border Margin="0,12,0,0" Padding="12,10" CornerRadius="8"
+                                    Background="{Binding Previa.Semaforo, Converter={StaticResource Semaforo}, ConverterParameter=fondo}">
+                                <TextBlock Text="{Binding Previa.MensajeSemaforo}" Style="{StaticResource T.Secundario}" FontSize="12.5" Foreground="{StaticResource B.Texto}" />
+                            </Border>
+
+                            <Border Style="{StaticResource Separador}" Margin="0,18" />
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition /><ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.Resources>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource T.Secundario}">
+                                        <Setter Property="Margin" Value="0,5" />
+                                        <Setter Property="FontSize" Value="13" />
+                                    </Style>
+                                </Grid.Resources>
+                                <TextBlock Text="Gramos finos" />
+                                <TextBlock Grid.Column="1" Text="{Binding Previa.GramosFinos, Converter={StaticResource Gramos}, ConverterParameter=4}" Style="{StaticResource CeldaOro}" FontSize="15" Margin="0,5" />
+                                <TextBlock Grid.Row="1" Text="Monto a pagar" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Previa.MontoPagadoBase, Converter={StaticResource Soles}}" Style="{StaticResource CeldaDerecha}" Foreground="{StaticResource B.Texto}" FontSize="15" Margin="0,5" />
+                                <TextBlock Grid.Row="2" Text="Precio spot / g fino" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Previa.PrecioGramoFinoSpotLocal, Converter={StaticResource Soles}}" Style="{StaticResource CeldaDerecha}" Foreground="{StaticResource B.Texto}" FontSize="15" Margin="0,5" />
+                                <TextBlock Grid.Row="3" Text="Valor teórico a spot" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Previa.ValorSpot, Converter={StaticResource Soles}}" Style="{StaticResource CeldaDerecha}" Foreground="{StaticResource B.Texto}" FontSize="15" Margin="0,5" />
+                                <TextBlock Grid.Row="4">
+                                    <Run Text="Máx. a pagar / g bruto" /><Run Text="{Binding MargenObjetivo, StringFormat=' (margen {0} %)', Mode=OneWay}" Foreground="{StaticResource B.TextoTerciario}" />
+                                </TextBlock>
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Previa.PrecioMaximoPorGramoBruto, Converter={StaticResource Soles}}" Style="{StaticResource CeldaOro}" FontSize="17" FontWeight="SemiBold" Margin="0,5" />
+                                <TextBlock Grid.Row="5" Text="Tu promedio últimos 30 días" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Promedio30d, Converter={StaticResource Pct}}" Style="{StaticResource CeldaDerecha}" Foreground="{StaticResource B.Texto}" FontSize="15" Margin="0,5" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Cotización embebida (§7.3) -->
+                    <Border Style="{StaticResource Tarjeta}" Margin="0,16,0,0" Padding="18,16">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BotonIcono}" Command="{Binding ActualizarCotizacionCommand}" ToolTip="Actualizar cotización">
+                                <Path Data="{StaticResource Ico.Refrescar}" Style="{StaticResource Icono}" Width="16" Height="16" />
+                            </Button>
+                            <Ellipse DockPanel.Dock="Left" Width="9" Height="9" Margin="0,0,12,0" VerticalAlignment="Center"
+                                     Fill="{Binding Cotizacion.Frescura, Converter={StaticResource Frescura}}" />
+                            <StackPanel>
+                                <TextBlock FontSize="14" FontWeight="SemiBold">
+                                    <Run Text="{Binding Cotizacion.OnzaUsd, StringFormat='US$ {0:N2} / oz', Mode=OneWay}" />
+                                    <Run Text="{Binding Cotizacion.VariacionDiaPorcentaje, StringFormat='  {0:+0.00;−0.00} %', Mode=OneWay}" FontSize="12"
+                                         Foreground="{Binding Cotizacion.VariacionDiaPorcentaje, Converter={StaticResource Signo}}" />
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource T.Secundario}" FontSize="11.5">
+                                    <Run Text="{Binding Cotizacion.Fuente, Mode=OneWay}" /><Run Text=" · " />
+                                    <Run Text="{Binding Cotizacion.Frescura, Converter={StaticResource Frescura}, ConverterParameter=texto, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Text="Sin cotización: la compra se registra igual y el % del spot queda sin calcular."
+                                           Style="{StaticResource T.Secundario}" FontSize="11.5" Foreground="{StaticResource B.Advertencia}"
+                                           Visibility="{Binding HayCotizacion, Converter={StaticResource Oculto}}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,77 @@
+<UserControl x:Class="OroControl.Escritorio.Vistas.GraficoCotizacionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:OroControl.Escritorio.Controles"
+             Style="{StaticResource Pagina}">
+    <DockPanel Margin="32,28,32,32">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="{StaticResource B.FondoSecundario}" CornerRadius="8" Padding="3" BorderBrush="{StaticResource B.BordeSuave}" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segmento}" Content="1D" GroupName="r" Command="{Binding ElegirRangoCommand}" CommandParameter="1D"
+                                     IsChecked="{Binding Rango, Converter={StaticResource Igual}, ConverterParameter=1D, Mode=OneWay}" />
+                        <RadioButton Style="{StaticResource Segmento}" Content="1S" GroupName="r" Command="{Binding ElegirRangoCommand}" CommandParameter="1S"
+                                     IsChecked="{Binding Rango, Converter={StaticResource Igual}, ConverterParameter=1S, Mode=OneWay}" />
+                        <RadioButton Style="{StaticResource Segmento}" Content="1M" GroupName="r" Command="{Binding ElegirRangoCommand}" CommandParameter="1M"
+                                     IsChecked="{Binding Rango, Converter={StaticResource Igual}, ConverterParameter=1M, Mode=OneWay}" />
+                        <RadioButton Style="{StaticResource Segmento}" Content="3M" GroupName="r" Command="{Binding ElegirRangoCommand}" CommandParameter="3M"
+                                     IsChecked="{Binding Rango, Converter={StaticResource Igual}, ConverterParameter=3M, Mode=OneWay}" />
+                        <RadioButton Style="{StaticResource Segmento}" Content="6M" GroupName="r" Command="{Binding ElegirRangoCommand}" CommandParameter="6M"
+                                     IsChecked="{Binding Rango, Converter={StaticResource Igual}, ConverterParameter=6M, Mode=OneWay}" />
+                        <RadioButton Style="{StaticResource Segmento}" Content="1A" GroupName="r" Command="{Binding ElegirRangoCommand}" CommandParameter="1A"
+                                     IsChecked="{Binding Rango, Converter={StaticResource Igual}, ConverterParameter=1A, Mode=OneWay}" />
+                        <RadioButton Style="{StaticResource Segmento}" Content="5A" GroupName="r" Command="{Binding ElegirRangoCommand}" CommandParameter="5A"
+                                     IsChecked="{Binding Rango, Converter={StaticResource Igual}, ConverterParameter=5A, Mode=OneWay}" />
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource B.FondoSecundario}" CornerRadius="8" Padding="3" Margin="12,0,0,0" BorderBrush="{StaticResource B.BordeSuave}" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Segmento}" Content="Línea" GroupName="t"
+                                     IsChecked="{Binding ComoVelas, Converter={StaticResource Igual}, ConverterParameter=False}" />
+                        <RadioButton Style="{StaticResource Segmento}" Content="Velas" GroupName="t"
+                                     IsChecked="{Binding ComoVelas, Converter={StaticResource Igual}, ConverterParameter=True}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Gráfico de cotización" Style="{StaticResource T.Titulo}" />
+                <TextBlock Text="Rueda del mouse: zoom · Arrastrar: desplazar. La resolución se ajusta sola al rango visible." Style="{StaticResource T.Subtitulo}" />
+            </StackPanel>
+        </DockPanel>
+
+        <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="-6,0,-6,14">
+            <Border Style="{StaticResource TarjetaPlana}" Margin="6">
+                <StackPanel>
+                    <TextBlock Text="Último" Style="{StaticResource T.Etiqueta}" />
+                    <TextBlock Text="{Binding Ultimo, StringFormat='US$ {0:N2}', TargetNullValue='—'}" Style="{StaticResource T.NumeroOro}" FontSize="20" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource TarjetaPlana}" Margin="6">
+                <StackPanel>
+                    <TextBlock Text="Máximo visible" Style="{StaticResource T.Etiqueta}" />
+                    <TextBlock Text="{Binding Maximo, StringFormat='US$ {0:N2}', TargetNullValue='—'}" Style="{StaticResource T.Numero}" FontSize="20" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource TarjetaPlana}" Margin="6">
+                <StackPanel>
+                    <TextBlock Text="Mínimo visible" Style="{StaticResource T.Etiqueta}" />
+                    <TextBlock Text="{Binding Minimo, StringFormat='US$ {0:N2}', TargetNullValue='—'}" Style="{StaticResource T.Numero}" FontSize="20" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource TarjetaPlana}" Margin="6">
+                <StackPanel>
+                    <TextBlock Text="Resolución" Style="{StaticResource T.Etiqueta}" />
+                    <TextBlock Text="{Binding TextoResolucion}" Style="{StaticResource T.Numero}" FontSize="20" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <TextBlock DockPanel.Dock="Bottom" Margin="4,12,0,0" Style="{StaticResource T.Secundario}" FontSize="11.5" Foreground="{StaticResource B.TextoTerciario}"
+                   Text="«Tiempo real» = intervalo de sondeo, no tick a tick. Solo hay datos desde que la aplicación empezó a guardar ticks. Los huecos sin datos no se interpolan." />
+
+        <Border Style="{StaticResource Tarjeta}" Padding="12">
+            <c:GraficoCotizacion Velas="{Binding Velas}" CierreAnterior="{Binding CierreAnterior}" ComoVelas="{Binding ComoVelas}"
+                                 Resolucion="{Binding Resolucion}" Desde="{Binding Desde}" Hasta="{Binding Hasta}" />
+        </Border>
+    </DockPanel>
+</UserControl>

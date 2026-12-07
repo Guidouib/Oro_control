@@ -1,0 +1,201 @@
+<UserControl x:Class="OroControl.Escritorio.Vistas.LotesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:OroControl.Escritorio.Vistas"
+             Style="{StaticResource Pagina}">
+    <Grid Margin="32,28,32,32">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <!-- Lista de lotes -->
+        <Border Style="{StaticResource Tarjeta}" Padding="12">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Lotes" Style="{StaticResource T.Seccion}" Margin="8,4,0,10" />
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource BotonSecundario}" Content="Abrir lote vacío" Margin="0,10,0,0"
+                        Command="{Binding AbrirLoteCommand}" ToolTip="Normalmente no hace falta: la primera compra abre uno" />
+                <ListBox ItemsSource="{Binding Lotes}" SelectedItem="{Binding Seleccionado}" Background="Transparent" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="F" CornerRadius="8" Padding="12,10" Margin="0,2" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="F" Property="Background" Value="{StaticResource B.Hover}" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="F" Property="Background" Value="{StaticResource B.AzulTenue}" />
+                                                <Setter TargetName="F" Property="BorderBrush" Value="{StaticResource B.Azul}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="0,0,10,0" VerticalAlignment="Center"
+                                         Fill="{Binding Estado, Converter={StaticResource EstadoLote}}" />
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Codigo}" FontWeight="SemiBold" Foreground="{StaticResource B.Texto}" />
+                                    <TextBlock FontSize="11.5" Foreground="{StaticResource B.TextoTerciario}">
+                                        <Run Text="{Binding Estado, Converter={StaticResource Etiqueta}, Mode=OneWay}" /><Run Text=" · " />
+                                        <Run Text="{Binding GramosFinos, Converter={StaticResource Gramos}, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Detalle -->
+        <DockPanel Grid.Column="2">
+            <TextBlock DockPanel.Dock="Top" Text="Aún no hay lotes. Registra la primera compra y se abrirá uno automáticamente."
+                       Style="{StaticResource T.Subtitulo}" Visibility="{Binding SinLotes, Converter={StaticResource Visible}}" />
+
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20" Visibility="{Binding Seleccionado, Converter={StaticResource Visible}}">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource BotonSecundario}" Command="{Binding NuevaCompraCommand}" Margin="0,0,10,0"
+                            Visibility="{Binding EsAbierto, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource Ico.Mas}" Style="{StaticResource Icono}" Width="14" Height="14" />
+                            <TextBlock Text="Nueva compra" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource BotonPeligro}" Command="{Binding CerrarLoteCommand}" Margin="0,0,10,0"
+                            Visibility="{Binding EsAbierto, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource Ico.Candado}" Style="{StaticResource Icono}" Width="14" Height="14" />
+                            <TextBlock Text="Cerrar lote" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource BotonPrimario}" Command="{Binding ExportarCommand}" Margin="0,0,10,0"
+                            Visibility="{Binding PuedeExportar, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource Ico.Qr}" Style="{StaticResource Icono}" Stroke="White" Width="14" Height="14" />
+                            <TextBlock Text="Exportar para viaje" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource BotonOro}" Command="{Binding LiquidarCommand}"
+                            Visibility="{Binding PuedeLiquidar, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource Ico.Liquidacion}" Style="{StaticResource Icono}" Stroke="#1A1200" Width="14" Height="14" />
+                            <TextBlock Text="Liquidación" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource T.Titulo}">
+                        <Run Text="Lote " Foreground="{StaticResource B.TextoSecundario}" /><Run Text="{Binding Seleccionado.Codigo, Mode=OneWay}" />
+                    </TextBlock>
+                    <Border Style="{StaticResource Insignia}" Margin="16,0,0,0" Background="{StaticResource B.Panel}"
+                            BorderBrush="{Binding Seleccionado.Estado, Converter={StaticResource EstadoLote}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8" Height="8" Fill="{Binding Seleccionado.Estado, Converter={StaticResource EstadoLote}}" />
+                            <TextBlock Margin="7,0,0,0" FontSize="11.5" FontWeight="Bold"
+                                       Text="{Binding Seleccionado.Estado, Converter={StaticResource EstadoLote}, ConverterParameter=texto}"
+                                       Foreground="{Binding Seleccionado.Estado, Converter={StaticResource EstadoLote}}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+
+            <UniformGrid DockPanel.Dock="Top" Columns="5" Margin="-6,0,-6,16" Visibility="{Binding Seleccionado, Converter={StaticResource Visible}}">
+                <Border Style="{StaticResource Tarjeta}" Margin="6" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Compras" Style="{StaticResource T.Etiqueta}" />
+                        <TextBlock Text="{Binding Seleccionado.NumeroCompras}" Style="{StaticResource T.Numero}" FontSize="19" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tarjeta}" Margin="6" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Peso bruto" Style="{StaticResource T.Etiqueta}" />
+                        <TextBlock Text="{Binding Seleccionado.PesoBruto, Converter={StaticResource Gramos}}" Style="{StaticResource T.Numero}" FontSize="19" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource TarjetaOro}" Margin="6" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Gramos finos" Style="{StaticResource T.Etiqueta}" />
+                        <TextBlock Text="{Binding Seleccionado.GramosFinos, Converter={StaticResource Gramos}}" Style="{StaticResource T.NumeroOro}" FontSize="19" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tarjeta}" Margin="6" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Capital invertido" Style="{StaticResource T.Etiqueta}" />
+                        <TextBlock Text="{Binding Seleccionado.CapitalInvertido, Converter={StaticResource Soles}}" Style="{StaticResource T.Numero}" FontSize="19" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tarjeta}" Margin="6" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Costo prom. / g fino" Style="{StaticResource T.Etiqueta}" />
+                        <TextBlock Text="{Binding Seleccionado.CostoPromedioGf, Converter={StaticResource Soles}}" Style="{StaticResource T.Numero}" FontSize="19" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Tarjeta}" Padding="0" Visibility="{Binding Seleccionado, Converter={StaticResource Visible}}">
+                <DataGrid ItemsSource="{Binding Compras}" Margin="4">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat='dd/MM HH:mm'}" Width="SizeToCells" MinWidth="95" />
+                        <DataGridTextColumn Header="Proveedor" Binding="{Binding Proveedor}" Width="*" MinWidth="130" />
+                        <DataGridTextColumn Header="Peso" Binding="{Binding PesoBruto, Converter={StaticResource Gramos}}" Width="SizeToCells" MinWidth="80" ElementStyle="{StaticResource CeldaDerecha}" />
+                        <DataGridTextColumn Header="Ley" Binding="{Binding Ley, StringFormat='{}{0:0.000}'}" Width="SizeToCells" MinWidth="60" ElementStyle="{StaticResource CeldaDerecha}" />
+                        <DataGridTextColumn Header="Onza (US$)" Binding="{Binding CotizacionOnzaUsd, StringFormat='{}{0:N2}', TargetNullValue='—'}" Width="SizeToCells" MinWidth="85" ElementStyle="{StaticResource CeldaDerecha}" />
+                        <DataGridTextColumn Header="Dólar" Binding="{Binding TipoCambio, StringFormat='{}{0:N4}'}" Width="SizeToCells" MinWidth="70" ElementStyle="{StaticResource CeldaDerecha}" />
+                        <DataGridTextColumn Header="% desc." Binding="{Binding DescuentoPorcentaje, StringFormat='{}{0:0.##} %'}" Width="SizeToCells" MinWidth="65" ElementStyle="{StaticResource CeldaDerecha}" />
+                        <DataGridTextColumn Header="G. finos" Binding="{Binding GramosFinos, Converter={StaticResource Gramos}, ConverterParameter=4}" Width="SizeToCells" MinWidth="90" ElementStyle="{StaticResource CeldaOro}" />
+                        <DataGridTextColumn Header="Monto" Binding="{Binding MontoPagadoBase, Converter={StaticResource Soles}}" Width="SizeToCells" MinWidth="100" ElementStyle="{StaticResource CeldaDerecha}" />
+                        <DataGridTextColumn Header="Costo / gf" Binding="{Binding CostoPorGramoFino, Converter={StaticResource Soles}}" Width="SizeToCells" MinWidth="90" ElementStyle="{StaticResource CeldaDerecha}" />
+                        <DataGridTextColumn Header="% spot" Binding="{Binding PorcentajeDelSpot, Converter={StaticResource Pct}}" Width="SizeToCells" MinWidth="75" ElementStyle="{StaticResource CeldaDerecha}" />
+                        <DataGridTemplateColumn Header="Estado" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource Insignia}" Padding="8,1" Background="{StaticResource B.ExitoTenue}" BorderBrush="Transparent">
+                                            <TextBlock FontSize="11" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="Vigente" />
+                                                        <Setter Property="Foreground" Value="{StaticResource B.Exito}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Anulada}" Value="True">
+                                                                <Setter Property="Text" Value="Anulada" />
+                                                                <Setter Property="Foreground" Value="{StaticResource B.Error}" />
+                                                                <Setter Property="ToolTip" Value="{Binding MotivoAnulacion}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                        <Button Style="{StaticResource BotonIcono}" Padding="4" Margin="6,0,0,0" ToolTip="Anular compra"
+                                                Command="{Binding DataContext.AnularCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                            <Button.Visibility>
+                                                <MultiBinding Converter="{x:Static local:Convertidores.AnulableVisible}">
+                                                    <Binding Path="Anulada" />
+                                                    <Binding Path="DataContext.EsAbierto" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                                </MultiBinding>
+                                            </Button.Visibility>
+                                            <Path Data="{StaticResource Ico.Anular}" Style="{StaticResource Icono}" Width="14" Height="14" Stroke="{StaticResource B.Error}" />
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </DockPanel>
+    </Grid>
+</UserControl>

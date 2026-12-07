@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:n="clr-namespace:OroControl.Movil.Nucleo;assembly=OroControl.Movil.Nucleo"
+             x:Class="OroControl.Movil.Vistas.VentaPage"
+             x:DataType="n:ViajeViewModel"
+             Title="Venta">
+    <ScrollView>
+        <Grid Padding="20">
+            <!-- Formulario (§25) -->
+            <VerticalStackLayout Spacing="10" IsVisible="{Binding VentaConfirmada, Converter={StaticResource Negar}}">
+                <Label Text="Registrar venta" FontSize="22" FontAttributes="Bold" />
+                <Label Text="COMPRADOR (código)" Style="{StaticResource Etiqueta}" />
+                <Entry Text="{Binding Comprador}" Placeholder="PLANTA-01" />
+                <Label Text="FECHA" Style="{StaticResource Etiqueta}" />
+                <DatePicker Date="{Binding FechaVenta}" TextColor="{StaticResource Texto}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <VerticalStackLayout>
+                        <Label Text="PESO ENTREGADO (g)" Style="{StaticResource Etiqueta}" />
+                        <Entry Text="{Binding PesoEntregado}" Keyboard="Numeric" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="LEY REAL" Style="{StaticResource Etiqueta}" />
+                        <Entry Text="{Binding LeyReal}" Keyboard="Numeric" Placeholder="0.9035" />
+                    </VerticalStackLayout>
+                </Grid>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <VerticalStackLayout>
+                        <Label Text="ONZA (US$)" Style="{StaticResource Etiqueta}" />
+                        <Entry Text="{Binding OnzaVenta}" Keyboard="Numeric" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="% DESCUENTO" Style="{StaticResource Etiqueta}" />
+                        <Entry Text="{Binding DescuentoVenta}" Keyboard="Numeric" Placeholder="6" />
+                    </VerticalStackLayout>
+                </Grid>
+                <Label Text="PRECIO POR GRAMO (sugerido, editable)" Style="{StaticResource Etiqueta}" />
+                <Entry Text="{Binding PrecioGf}" Keyboard="Numeric" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <VerticalStackLayout>
+                        <Label Text="MONEDA" Style="{StaticResource Etiqueta}" />
+                        <Picker SelectedItem="{Binding MonedaVenta}" TextColor="{StaticResource Texto}">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}"><x:String>PEN</x:String><x:String>USD</x:String></x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="TIPO DE CAMBIO" Style="{StaticResource Etiqueta}" />
+                        <Entry Text="{Binding TipoCambio}" Keyboard="Numeric" />
+                    </VerticalStackLayout>
+                </Grid>
+                <Label Text="N.° DE COMPROBANTE" Style="{StaticResource Etiqueta}" />
+                <Entry Text="{Binding Comprobante}" Placeholder="F001-1234" />
+                <Button Text="Registrar venta" Style="{StaticResource BotonOro}" Command="{Binding RegistrarVentaCommand}" Margin="0,8,0,0" />
+                <Label Text="{Binding Mensaje}" TextColor="{StaticResource Error}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Confirmación -->
+            <VerticalStackLayout Spacing="14" IsVisible="{Binding VentaConfirmada}" VerticalOptions="Center" Margin="0,60,0,0">
+                <Label Text="✓ Venta registrada" FontSize="28" FontAttributes="Bold" TextColor="{StaticResource Exito}" HorizontalOptions="Center" />
+                <Label Text="{Binding IngresoVentaTexto}" Style="{StaticResource NumeroOro}" HorizontalOptions="Center" />
+                <Label Text="Ingreso bruto" TextColor="{StaticResource Texto2}" HorizontalOptions="Center" />
+                <Button Text="Generar QR de retorno" Clicked="IrRetorno" Margin="0,20,0,0" />
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+</ContentPage>

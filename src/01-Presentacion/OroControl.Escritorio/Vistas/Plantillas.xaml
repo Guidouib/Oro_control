@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:OroControl.Escritorio.ViewModels"
+                    xmlns:v="clr-namespace:OroControl.Escritorio.Vistas">
+    <!-- ViewModel → Vista. La transición de entrada es un fundido corto (brief §30). -->
+    <Style x:Key="Pagina" TargetType="UserControl">
+        <Style.Triggers>
+            <EventTrigger RoutedEvent="Loaded">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.18" />
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <DataTemplate DataType="{x:Type vm:InicioViewModel}"><v:InicioView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CompraViewModel}"><v:CompraView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:LotesViewModel}"><v:LotesView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CotizacionViewModel}"><v:CotizacionView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:GraficoViewModel}"><v:GraficoCotizacionView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ProveedoresViewModel}"><v:ProveedoresView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CajaViewModel}"><v:CajaView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:LiquidacionViewModel}"><v:LiquidacionView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:TransferenciaViewModel}"><v:TransferenciaView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReportesViewModel}"><v:ReportesView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ConfiguracionViewModel}"><v:ConfiguracionView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:UsuariosViewModel}"><v:UsuariosView /></DataTemplate>
+</ResourceDictionary>
