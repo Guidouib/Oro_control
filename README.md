@@ -184,6 +184,15 @@ dotnet build src/OroControl.Movil.sln -f net10.0-android
 
 `OroControl.Movil` está fuera de `OroControl.sln` a propósito, para que la solución principal compile sin el workload de MAUI.
 
+### Instalador para Windows
+
+```powershell
+winget install JRSoftware.InnoSetup      # una sola vez
+powershell -ExecutionPolicy Bypass -File instalador/crear-instalador.ps1
+```
+
+Genera `publish/instalador/OroControl-Setup-<versión>.exe`. La app va autocontenida, así que la PC de destino no necesita .NET. Se instala para el usuario actual, sin pedir permisos de administrador, con accesos en el menú Inicio y el escritorio, y aparece en *Aplicaciones instaladas* para desinstalarla.
+
 ---
 
 ## Pruebas

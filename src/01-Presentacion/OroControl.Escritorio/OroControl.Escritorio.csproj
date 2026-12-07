@@ -10,6 +10,10 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>OroControl</AssemblyName>
     <Product>OroControl</Product>
+    <Version>1.0.0</Version>
+    <Authors>Guido Quispe Quispe</Authors>
+    <!-- Ícono del .exe, de la barra de tareas y de los accesos directos. -->
+    <ApplicationIcon>Recursos\OroControl.ico</ApplicationIcon>
     <!-- §2.2: la presentación nunca referencia AccesoDatos. Sin esto, la referencia transitiva vía Negocio
          permitiría usar el DbContext desde una vista sin que nadie lo note. -->
     <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
