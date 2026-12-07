@@ -2,8 +2,9 @@
 
 Sistema de gestión para un negocio de acopio de oro en Perú. El negocio compra oro a mineros por peso y ley (pureza), junta las compras en lotes y viaja a venderlos a una planta. OroControl registra cada compra con su costo real por gramo de oro fino, controla la caja diaria del local y calcula el margen real de cada lote cuando se liquida.
 
-> 📸 **[Captura: pantalla de Inicio con el lote abierto, la cotización y el semáforo de compra]**
-> `docs/capturas/inicio.png`
+![Panel de control: caja, lote abierto, gramos finos, utilidad estimada y cotización del oro](docs/capturas/inicio.png)
+
+<sub>Todas las capturas son del modo demo, con datos ficticios.</sub>
 
 ---
 
@@ -18,8 +19,11 @@ Sistema de gestión para un negocio de acopio de oro en Perú. El negocio compra
 - **Usuarios y auditoría:** inicio de sesión con roles (Administrador / Operador). Cada registro queda a nombre de quien lo creó.
 - **Reportes:** exportación a Excel.
 
-> 🎞️ **[GIF: ciclo completo — cerrar un lote, generar los QR de salida, leer la liquidación con la webcam]**
-> `docs/capturas/ciclo-qr.gif`
+| Nueva compra | Lotes |
+|---|---|
+| ![Registro de compra con cálculo de gramos finos y comparación con el spot](docs/capturas/compra.png) | ![Detalle del lote abierto con sus compras](docs/capturas/lotes.png) |
+| **Liquidación** | **Caja diaria** |
+| ![Liquidación de un lote: utilidad, margen, ROI y diferencia de ley](docs/capturas/liquidacion.png) | ![Caja diaria con movimientos y cierres anteriores](docs/capturas/caja.png) |
 
 ---
 
@@ -135,8 +139,8 @@ Cada precio muestra su antigüedad y su fuente. Un precio ingresado a mano queda
 Usa un SQLite temporal en `%TEMP%\OroControl-demo` con seis meses de operación simulada. Entra sin contraseña.
 
 ```powershell
-git clone <url-del-repositorio>
-cd OroControl/src
+git clone https://github.com/Guidouib/Oro_control.git
+cd Oro_control/src
 dotnet test OroControl.sln
 dotnet run --project 01-Presentacion/OroControl.Escritorio -- --demo
 ```
@@ -180,9 +184,6 @@ dotnet build src/OroControl.Movil.sln -f net10.0-android
 
 `OroControl.Movil` está fuera de `OroControl.sln` a propósito, para que la solución principal compile sin el workload de MAUI.
 
-> 📸 **[Captura: app móvil — registro de la venta en la planta]**
-> `docs/capturas/movil-venta.png`
-
 ---
 
 ## Pruebas
@@ -215,3 +216,9 @@ dotnet build src/OroControl.Movil.sln -f net10.0-android
 
 - [`database/README.md`](database/README.md): diccionario de datos, índices, reglas en la base y procedimiento para cambios de esquema.
 - [`arquitectura-sistema-oro.md`](arquitectura-sistema-oro.md): documento de arquitectura original, con las reglas R1–R10 y C1–C8.
+
+---
+
+## Licencia
+
+[MIT](LICENSE) © 2026 Guido Quispe Quispe
